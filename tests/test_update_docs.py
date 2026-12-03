@@ -3,19 +3,17 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
-import unittest
+
+import pytest
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'scripts' / 'update_docs.sh'
 INDEX = '_sources/index.rst.txt'
 
 
-class UpdateDocsTest(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        root = Path(self.temp.name)
+class Env:
+    def __init__(self, root):
+        self.root = root
         self.repo = root / 'python-client-sphinx'
         self.repo.mkdir()
         self.html = root / 'python-client/docs/_build/html'
@@ -44,7 +42,7 @@ class UpdateDocsTest(unittest.TestCase):
     def update(self, ref='master'):
         env = dict(os.environ, TARGET_REF=ref)
         # The production workflow exposes Python as `python`.
-        bin_dir = Path(self.temp.name) / 'bin'
+        bin_dir = self.root / 'bin'
         bin_dir.mkdir(exist_ok=True)
         python = bin_dir / 'python'
         if not python.exists():
@@ -54,80 +52,81 @@ class UpdateDocsTest(unittest.TestCase):
             ['bash', str(SCRIPT)], cwd=self.repo, env=env,
             capture_output=True, text=True,
         )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-
-    def test_new_index_is_kept(self):
-        # Keep _sources tracked so git status lists the new file individually.
-        self.write(self.repo / 'docs/_sources/other.rst.txt', 'Other page\n')
-        self.commit()
-        self.write(self.html / INDEX, 'New index\n')
-        self.update()
-        for target in ('docs', 'docs/latest'):
-            self.assertEqual((self.repo / target / INDEX).read_text(), 'New index\n')
-
-    def test_timestamp_only_changes_are_reverted_in_all_targets(self):
-        old = 'Title\n   sphinx-quickstart on yesterday.\n'
-        new = 'Title\n   sphinx-quickstart on today.\n'
-        for target in ('docs', 'docs/latest'):
-            self.write(self.repo / target / INDEX, old)
-        self.write(self.repo / 'docs/switcher.json', '[]\n')
-        self.commit()
-        self.write(self.html / INDEX, new)
-        self.update()
-        self.assertEqual(self.git('status', '--porcelain'), '')
-
-    def test_content_changes_are_kept(self):
-        self.write(self.repo / 'docs' / INDEX, 'Old title\n   sphinx-quickstart on yesterday.\n')
-        self.commit()
-        new = 'New title\n   sphinx-quickstart on today.\n'
-        self.write(self.html / INDEX, new)
-        self.update()
-        self.assertEqual((self.repo / 'docs' / INDEX).read_text(), new)
-
-    def test_release_build_preserves_root_latest_and_other_versions(self):
-        for target in ('docs', 'docs/latest', 'docs/v5.0', 'docs/v6.0'):
-            self.write(self.repo / target / 'index.html', target)
-        self.write(self.repo / 'docs/v6.0/obsolete.html', 'obsolete')
-        self.commit()
-        self.write(self.html / 'index.html', 'Release documentation')
-        self.update(ref='v6.0.1')
-        for target in ('docs', 'docs/latest', 'docs/v5.0'):
-            self.assertEqual((self.repo / target / 'index.html').read_text(), target)
-        self.assertEqual(
-            (self.repo / 'docs/v6.0/index.html').read_text(), 'Release documentation'
-        )
-        self.assertFalse((self.repo / 'docs/v6.0/obsolete.html').exists())
-
-    def test_master_build_preserves_other_versions_and_removes_stale_files(self):
-        self.write(self.repo / 'docs/v6.0/index.html', 'Previous release')
-        for target in ('docs', 'docs/latest'):
-            self.write(self.repo / target / 'obsolete.html', 'obsolete')
-        self.commit()
-        self.write(self.html / 'index.html', 'Current documentation')
-        self.update()
-        self.assertEqual(
-            (self.repo / 'docs/v6.0/index.html').read_text(), 'Previous release'
-        )
-        for target in ('docs', 'docs/latest'):
-            self.assertEqual(
-                (self.repo / target / 'index.html').read_text(), 'Current documentation'
-            )
-            self.assertFalse((self.repo / target / 'obsolete.html').exists())
-
-    def test_switcher_lists_only_available_versions_in_numeric_order(self):
-        self.write(self.repo / 'docs/v5.12/index.html', 'Previous release')
-        self.write(self.repo / 'docs/v5.9/index.html', 'Older release')
-        self.write(self.repo / 'docs/v9.0/other.html', 'No landing page')
-        self.write(self.html / 'index.html', 'Development')
-        self.update()
-        self.update(ref='v6.0.1')
-        entries = json.loads((self.repo / 'docs/switcher.json').read_text())
-        self.assertEqual([e['version'] for e in entries], ['latest', 'v6.0', 'v5.12', 'v5.9'])
-        self.assertEqual(entries[0]['name'], 'Development')
-        for entry in entries:
-            directory = entry['url'].removeprefix('https://appium.github.io/python-client-sphinx/')
-            self.assertTrue((self.repo / 'docs' / directory / 'index.html').is_file())
+        assert result.returncode == 0, result.stdout + result.stderr
 
 
-if __name__ == '__main__':
-    unittest.main()
+@pytest.fixture
+def env(tmp_path):
+    return Env(tmp_path)
+
+
+def test_new_index_is_kept(env):
+    # Keep _sources tracked so git status lists the new file individually.
+    env.write(env.repo / 'docs/_sources/other.rst.txt', 'Other page\n')
+    env.commit()
+    env.write(env.html / INDEX, 'New index\n')
+    env.update()
+    for target in ('docs', 'docs/latest'):
+        assert (env.repo / target / INDEX).read_text() == 'New index\n'
+
+
+def test_timestamp_only_changes_are_reverted_in_all_targets(env):
+    old = 'Title\n   sphinx-quickstart on yesterday.\n'
+    new = 'Title\n   sphinx-quickstart on today.\n'
+    for target in ('docs', 'docs/latest'):
+        env.write(env.repo / target / INDEX, old)
+    env.write(env.repo / 'docs/switcher.json', '[]\n')
+    env.commit()
+    env.write(env.html / INDEX, new)
+    env.update()
+    assert env.git('status', '--porcelain') == ''
+
+
+def test_content_changes_are_kept(env):
+    env.write(env.repo / 'docs' / INDEX, 'Old title\n   sphinx-quickstart on yesterday.\n')
+    env.commit()
+    new = 'New title\n   sphinx-quickstart on today.\n'
+    env.write(env.html / INDEX, new)
+    env.update()
+    assert (env.repo / 'docs' / INDEX).read_text() == new
+
+
+def test_release_build_preserves_root_latest_and_other_versions(env):
+    for target in ('docs', 'docs/latest', 'docs/v5.0', 'docs/v6.0'):
+        env.write(env.repo / target / 'index.html', target)
+    env.write(env.repo / 'docs/v6.0/obsolete.html', 'obsolete')
+    env.commit()
+    env.write(env.html / 'index.html', 'Release documentation')
+    env.update(ref='v6.0.1')
+    for target in ('docs', 'docs/latest', 'docs/v5.0'):
+        assert (env.repo / target / 'index.html').read_text() == target
+    assert (env.repo / 'docs/v6.0/index.html').read_text() == 'Release documentation'
+    assert not (env.repo / 'docs/v6.0/obsolete.html').exists()
+
+
+def test_master_build_preserves_other_versions_and_removes_stale_files(env):
+    env.write(env.repo / 'docs/v6.0/index.html', 'Previous release')
+    for target in ('docs', 'docs/latest'):
+        env.write(env.repo / target / 'obsolete.html', 'obsolete')
+    env.commit()
+    env.write(env.html / 'index.html', 'Current documentation')
+    env.update()
+    assert (env.repo / 'docs/v6.0/index.html').read_text() == 'Previous release'
+    for target in ('docs', 'docs/latest'):
+        assert (env.repo / target / 'index.html').read_text() == 'Current documentation'
+        assert not (env.repo / target / 'obsolete.html').exists()
+
+
+def test_switcher_lists_only_available_versions_in_numeric_order(env):
+    env.write(env.repo / 'docs/v5.12/index.html', 'Previous release')
+    env.write(env.repo / 'docs/v5.9/index.html', 'Older release')
+    env.write(env.repo / 'docs/v9.0/other.html', 'No landing page')
+    env.write(env.html / 'index.html', 'Development')
+    env.update()
+    env.update(ref='v6.0.1')
+    entries = json.loads((env.repo / 'docs/switcher.json').read_text())
+    assert [e['version'] for e in entries] == ['latest', 'v6.0', 'v5.12', 'v5.9']
+    assert entries[0]['name'] == 'Development'
+    for entry in entries:
+        directory = entry['url'].removeprefix('https://appium.github.io/python-client-sphinx/')
+        assert (env.repo / 'docs' / directory / 'index.html').is_file()
