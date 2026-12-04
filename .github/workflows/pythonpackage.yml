@@ -16,10 +16,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         path: ./python-client-sphinx
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         repository: appium/python-client
         ref: ${{ inputs.ref || 'master' }}
