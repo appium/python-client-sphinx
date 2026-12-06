@@ -58,3 +58,4 @@ jobs:
       with:
         path: ./python-client-sphinx
         branch: create-pull-request/docs-${{ inputs.ref || 'master' }}
+        title: "docs: update Python client documentation"
