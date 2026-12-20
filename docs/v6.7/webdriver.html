@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=857ba5ab"></script>
+    <script src="_static/documentation_options.js?v=b2832fc1"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'webdriver';</script>
@@ -687,7 +687,7 @@ that connection’s client config, as in RemoteConnection.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="webdriver.appium_connection.AppiumConnection.user_agent">
-<span class="sig-name descname"><span class="pre">user_agent</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'appium/6.7.11</span> <span class="pre">(selenium/4.52.0</span> <span class="pre">(python</span> <span class="pre">linux))'</span></em><a class="headerlink" href="#webdriver.appium_connection.AppiumConnection.user_agent" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">user_agent</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'appium/6.7.12</span> <span class="pre">(selenium/4.52.0</span> <span class="pre">(python</span> <span class="pre">linux))'</span></em><a class="headerlink" href="#webdriver.appium_connection.AppiumConnection.user_agent" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -747,7 +747,8 @@ The default value is subprocess.DEVNULL on Windows and subprocess.PIPE on other 
 <li><p><strong>stderr</strong> (<em>int</em>) – Check the documentation for subprocess.Popen for more details.
 The default value is subprocess.DEVNULL on Windows and subprocess.PIPE on other platforms.</p></li>
 <li><p><strong>timeout_ms</strong> (<em>int</em>) – The maximum time to wait until Appium process starts listening
-for HTTP connections. If set to zero or a negative number then no wait will be applied.
+for HTTP connections. A successful status response received at or after the deadline
+counts as a timeout. A zero or negative value skips the check.
 60000 ms by default.</p></li>
 <li><p><strong>main_script</strong> (<em>str</em>) – The full path to the main Appium executable
 (usually located at build/lib/main.js). If not set
@@ -823,7 +824,8 @@ or has been already stopped.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>True if Appium server is running before the timeout</p>
+<dd class="field-even"><p>True only if a successful status response is received before the deadline.
+A response received at or after the deadline returns False, even if the request started earlier.</p>
 </dd>
 </dl>
 </dd></dl>
