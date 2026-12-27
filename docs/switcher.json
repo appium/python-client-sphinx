@@ -5,6 +5,11 @@
     "url": "https://appium.github.io/python-client-sphinx/latest/"
   },
   {
+    "name": "6.8.x",
+    "version": "v6.8",
+    "url": "https://appium.github.io/python-client-sphinx/v6.8/"
+  },
+  {
     "name": "6.7.x",
     "version": "v6.7",
     "url": "https://appium.github.io/python-client-sphinx/v6.7/"
