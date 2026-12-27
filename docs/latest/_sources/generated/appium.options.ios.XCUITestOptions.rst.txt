@@ -63,6 +63,7 @@
       ~XCUITestOptions.force_simulator_software_keyboard_presence
       ~XCUITestOptions.full_context_list
       ~XCUITestOptions.full_reset
+      ~XCUITestOptions.ignored_webview_bundle_ids
       ~XCUITestOptions.include_device_caps_to_session_info
       ~XCUITestOptions.include_safari_in_webviews
       ~XCUITestOptions.ios_simulator_logs_predicate
@@ -78,6 +79,7 @@
       ~XCUITestOptions.max_typing_frequency
       ~XCUITestOptions.mjpeg_server_port
       ~XCUITestOptions.native_web_tap
+      ~XCUITestOptions.native_web_tap_strict
       ~XCUITestOptions.new_command_timeout
       ~XCUITestOptions.no_reset
       ~XCUITestOptions.orientation
@@ -91,7 +93,9 @@
       ~XCUITestOptions.reset_location_service
       ~XCUITestOptions.reset_on_session_start_only
       ~XCUITestOptions.result_bundle_path
+      ~XCUITestOptions.safari_allow_popups
       ~XCUITestOptions.safari_garbage_collect
+      ~XCUITestOptions.safari_global_preferences
       ~XCUITestOptions.safari_ignore_fraud_warning
       ~XCUITestOptions.safari_ignore_web_hostnames
       ~XCUITestOptions.safari_initial_url
@@ -102,9 +106,12 @@
       ~XCUITestOptions.safari_web_inspector_max_frame_length
       ~XCUITestOptions.scale_factor
       ~XCUITestOptions.screenshot_quality
+      ~XCUITestOptions.send_key_strategy
       ~XCUITestOptions.should_terminate_app
       ~XCUITestOptions.should_use_singleton_test_manager
       ~XCUITestOptions.show_ios_log
+      ~XCUITestOptions.show_safari_console_log
+      ~XCUITestOptions.show_safari_network_log
       ~XCUITestOptions.show_xcode_log
       ~XCUITestOptions.shutdown_other_simulators
       ~XCUITestOptions.simple_is_visible_check
@@ -114,6 +121,7 @@
       ~XCUITestOptions.simulator_trace_pointer
       ~XCUITestOptions.simulator_window_center
       ~XCUITestOptions.skip_log_capture
+      ~XCUITestOptions.skip_trigger_input_event_after_sendkeys
       ~XCUITestOptions.udid
       ~XCUITestOptions.updated_wda_bundle_id
       ~XCUITestOptions.use_json_source
@@ -134,6 +142,7 @@
       ~XCUITestOptions.wda_startup_retry_interval
       ~XCUITestOptions.web_driver_agent_url
       ~XCUITestOptions.webkit_response_timeout
+      ~XCUITestOptions.webview_atom_wait_timeout
       ~XCUITestOptions.webview_connect_retries
       ~XCUITestOptions.webview_connect_timeout
       ~XCUITestOptions.xcode_org_id
