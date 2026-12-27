@@ -37,7 +37,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="_static/documentation_options.js?v=857ba5ab"></script>
+    <script src="_static/documentation_options.js?v=2adddf63"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'webdriver';</script>
@@ -687,7 +687,7 @@ that connection’s client config, as in RemoteConnection.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="webdriver.appium_connection.AppiumConnection.user_agent">
-<span class="sig-name descname"><span class="pre">user_agent</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'appium/6.7.11</span> <span class="pre">(selenium/4.52.0</span> <span class="pre">(python</span> <span class="pre">linux))'</span></em><a class="headerlink" href="#webdriver.appium_connection.AppiumConnection.user_agent" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">user_agent</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'appium/6.8.0</span> <span class="pre">(selenium/4.52.0</span> <span class="pre">(python</span> <span class="pre">linux))'</span></em><a class="headerlink" href="#webdriver.appium_connection.AppiumConnection.user_agent" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -736,22 +736,32 @@ for Appium 2.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>env</strong> (<em>dict</em>) – Environment variables mapping. The default system environment,
-which is inherited from the parent process, is assigned by default.</p></li>
+<li><p><strong>env</strong> (<em>dict</em>) – Environment variables mapping passed to the Appium server process.
+The current process environment is inherited by default. Also affects
+discovery when <cite>node</cite>, <cite>npm</cite>, or <cite>main_script</cite> are not provided explicitly:
+<cite>node</cite>/<cite>npm</cite> are searched on <cite>env[‘PATH’]</cite> first before falling back to the
+parent <cite>PATH</cite>, and lookup subprocesses run with <cite>env</cite> merged over the parent
+environment (keeping the parent’s <cite>NODE_OPTIONS</cite>).</p></li>
 <li><p><strong>node</strong> (<em>str</em>) – The full path to the main NodeJS executable. The service will try
 to retrieve it automatically if not provided.</p></li>
-<li><p><strong>npm</strong> (<em>str</em>) – The full path to the Node Package Manager (npm) script. The service will try
-to retrieve it automatically if not provided.</p></li>
+<li><p><strong>npm</strong> (<em>str</em>) – The full path to the Node Package Manager (npm) script. Used only
+when <cite>main_script</cite> is not provided to locate Appium via <cite>npm root</cite>;
+retrieved automatically from PATH if available. Without <cite>npm</cite>, automatic
+resolution only finds Appium if Node can resolve it (for example via
+<cite>NODE_PATH</cite> or a local <cite>node_modules</cite> directory) rather than a global npm
+install, so pass <cite>main_script</cite> explicitly or set <cite>NODE_PATH</cite>.</p></li>
 <li><p><strong>stdout</strong> (<em>int</em>) – Check the documentation for subprocess.Popen for more details.
 The default value is subprocess.DEVNULL on Windows and subprocess.PIPE on other platforms.</p></li>
 <li><p><strong>stderr</strong> (<em>int</em>) – Check the documentation for subprocess.Popen for more details.
 The default value is subprocess.DEVNULL on Windows and subprocess.PIPE on other platforms.</p></li>
 <li><p><strong>timeout_ms</strong> (<em>int</em>) – The maximum time to wait until Appium process starts listening
-for HTTP connections. If set to zero or a negative number then no wait will be applied.
+for HTTP connections. A successful status response received at or after the deadline
+counts as a timeout. A zero or negative value skips the check.
 60000 ms by default.</p></li>
 <li><p><strong>main_script</strong> (<em>str</em>) – The full path to the main Appium executable
 (usually located at build/lib/main.js). If not set
-then the service tries to detect the path automatically.</p></li>
+then the service tries to detect the path automatically via <cite>npm</cite> or Node
+module resolution (<cite>NODE_PATH</cite> / local <cite>node_modules</cite>).</p></li>
 <li><p><strong>args</strong> (<em>str</em>) – List of Appium arguments (all must be strings). Check
 <a class="reference external" href="https://appium.io/docs/en/writing-running-appium/server-args/">https://appium.io/docs/en/writing-running-appium/server-args/</a> for more details
 about possible arguments and their values.</p></li>
@@ -797,18 +807,66 @@ or has been already stopped.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="webdriver.appium_service.get_main_script">
-<span class="sig-name descname"><span class="pre">get_main_script</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">npm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#webdriver.appium_service.get_main_script" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">get_main_script</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">npm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">env</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#webdriver.appium_service.get_main_script" title="Link to this definition">#</a></dt>
+<dd><p>Resolve the path to the Appium server main script.</p>
+<p>Searches for <cite>appium/build/lib/main.js</cite> via <cite>npm root -g</cite>, then <cite>npm root</cite>,
+and falls back to Node’s <cite>require.resolve</cite>. <cite>npm</cite> is optional: when omitted
+and unavailable in PATH, resolution skips npm and uses Node directly.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> – Full path to the Node.js executable, or <cite>None</cite> to look it up in PATH.</p></li>
+<li><p><strong>npm</strong> – Full path to the npm executable, or <cite>None</cite> to look it up in PATH if available.</p></li>
+<li><p><strong>env</strong> – Environment variables mapping merged over the current process environment
+for lookup subprocesses (with the current process <cite>PATH</cite> appended as a
+fallback so <cite>node</cite> and <cite>npm</cite> remain discoverable, while keeping the current
+process <cite>NODE_OPTIONS</cite>), or <cite>None</cite> to inherit the current process environment.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Full path to the Appium main script.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#webdriver.appium_service.AppiumServiceError" title="webdriver.appium_service.AppiumServiceError"><strong>AppiumServiceError</strong></a> – If the main script cannot be located.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="webdriver.appium_service.get_node">
-<span class="sig-name descname"><span class="pre">get_node</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#webdriver.appium_service.get_node" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">get_node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#webdriver.appium_service.get_node" title="Link to this definition">#</a></dt>
+<dd><p>Return the full path to the Node.js executable.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>env</strong> – Optional environment mapping whose <cite>PATH</cite> (matched case-insensitively
+on Windows) is searched before falling back to the current process <cite>PATH</cite>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Full path to the <cite>node</cite> executable.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#webdriver.appium_service.AppiumServiceError" title="webdriver.appium_service.AppiumServiceError"><strong>AppiumServiceError</strong></a> – If <cite>node</cite> cannot be found.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="webdriver.appium_service.get_npm">
-<span class="sig-name descname"><span class="pre">get_npm</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#webdriver.appium_service.get_npm" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<span class="sig-name descname"><span class="pre">get_npm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#webdriver.appium_service.get_npm" title="Link to this definition">#</a></dt>
+<dd><p>Return the full path to the npm executable.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>env</strong> – Optional environment mapping whose <cite>PATH</cite> (matched case-insensitively
+on Windows) is searched before falling back to the current process <cite>PATH</cite>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Full path to the <cite>npm</cite> executable.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#webdriver.appium_service.AppiumServiceError" title="webdriver.appium_service.AppiumServiceError"><strong>AppiumServiceError</strong></a> – If <cite>npm</cite> cannot be found.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="webdriver.appium_service.is_service_listening">
@@ -823,7 +881,8 @@ or has been already stopped.</p>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>True if Appium server is running before the timeout</p>
+<dd class="field-even"><p>True only if a successful status response is received before the deadline.
+A response received at or after the deadline returns False, even if the request started earlier.</p>
 </dd>
 </dl>
 </dd></dl>
