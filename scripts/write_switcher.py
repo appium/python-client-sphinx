@@ -19,7 +19,7 @@ def write_switcher(docs: Path) -> None:
 
     for major, minor, directory in sorted(releases, reverse=True):
         entries.append({'name': f'{major}.{minor}.x', 'version': directory, 'url': f'{base_url}{directory}/'})
-    (docs / 'switcher.json').write_text(json.dumps(entries, indent=2) + '\n')
+    (docs / 'switcher.json').write_text(json.dumps(entries, indent=2) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

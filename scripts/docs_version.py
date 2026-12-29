@@ -11,10 +11,10 @@ def docs_version(client: Path, ref: str) -> str:
         return 'latest'
     metadata = client / 'pyproject.toml'
     if metadata.exists():
-        version = tomllib.loads(metadata.read_text())['project']['version']
+        version = tomllib.loads(metadata.read_text(encoding='utf-8'))['project']['version']
     else:
         # Older tags specify their version in the Sphinx configuration.
-        config = (client / 'docs/conf.py').read_text()
+        config = (client / 'docs/conf.py').read_text(encoding='utf-8')
         match = re.search(r"""^release\s*=\s*['"]([^'"]+)['"]""", config, re.M)
         if not match:
             raise ValueError('Missing documentation release')

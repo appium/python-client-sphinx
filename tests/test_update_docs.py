@@ -130,3 +130,19 @@ def test_switcher_lists_only_available_versions_in_numeric_order(env):
     for entry in entries:
         directory = entry['url'].removeprefix('https://appium.github.io/python-client-sphinx/')
         assert (env.repo / 'docs' / directory / 'index.html').is_file()
+
+
+def test_docs_version_reads_utf8_metadata(tmp_path):
+    sys.path.insert(0, str(SCRIPT.parent))
+    try:
+        from docs_version import docs_version
+    finally:
+        sys.path.pop(0)
+
+    client = tmp_path / 'python-client'
+    client.mkdir()
+    (client / 'pyproject.toml').write_text(
+        '[project]\nname = "Appium-Python-Client"\n# 日本語コメント\nversion = "6.8.1"\n',
+        encoding='utf-8',
+    )
+    assert docs_version(client, 'v6.8.1') == 'v6.8'
